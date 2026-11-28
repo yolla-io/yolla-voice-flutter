@@ -7,8 +7,10 @@
 
 package com.yollacalls.flutter.voice
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.telecom.DisconnectCause
 import androidx.core.telecom.CallAttributesCompat
 import androidx.core.telecom.CallControlResult
@@ -80,15 +82,23 @@ internal interface TelecomCalls {
 }
 
 private class CoreTelecomCalls(context: Context) : TelecomCalls {
-    private val manager = CallsManager(context.applicationContext)
-    private var registered = false
+    private val context = context.applicationContext
+
+    /** Set once the app is registered with Telecom. */
+    private var manager: CallsManager? = null
 
     override fun register() {
-        if (registered) return
-        manager.registerAppWithTelecom(CallsManager.CAPABILITY_BASELINE)
-        registered = true
+        if (manager != null) return
+        // Self-managed calls, and core-telecom with them, are there from Android 8 (API 26). Before it the call goes
+        // on without Telecom: the caller takes this exception as "Telecom is not available".
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            throw UnsupportedOperationException("self-managed calls need Android 8")
+        }
+        manager = CallsManager(context).also { it.registerAppWithTelecom(CallsManager.CAPABILITY_BASELINE) }
     }
 
+    // Reached only after register(), which refuses below API 26.
+    @SuppressLint("NewApi")
     override suspend fun addCall(
         number: String,
         onDisconnect: suspend (cause: String) -> Unit,
@@ -103,6 +113,7 @@ private class CoreTelecomCalls(context: Context) : TelecomCalls {
             callType = CallAttributesCompat.CALL_TYPE_AUDIO_CALL,
             callCapabilities = CallAttributesCompat.SUPPORTS_SET_INACTIVE,
         )
+        val manager = checkNotNull(manager) { "register() comes first" }
         manager.addCall(
             attributes,
             onAnswer = {},
@@ -134,7 +145,11 @@ private class CoreTelecomCalls(context: Context) : TelecomCalls {
  * Self-managed calls through `androidx.core.telecom`. [CallsManager.addCall] suspends until the call ends, so it runs
  * in [scope] (the main scope); [startCall] returns once its [CallControlScope] block is entered. Telecom's callbacks
  * are handed to [TelecomCallEvents] and never throw: a throw would tear the call down.
+ *
+ * core-telecom's calls are there from API 26: below it [TelecomCalls.register] refuses, [startCall] throws
+ * [TelecomStartException] and nothing else here runs, hence no API level checks further down.
  */
+@SuppressLint("NewApi")
 internal class TelecomCallManager internal constructor(
     private val scope: CoroutineScope,
     private val logs: (String) -> Unit,

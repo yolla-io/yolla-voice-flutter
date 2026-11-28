@@ -17,7 +17,12 @@ final class SdkVoice: VoiceConnecting {
 
     func callUUID(for callToken: String) throws -> UUID { try VoiceClient.callUUID(for: callToken) }
 
-    func microphoneGranted() async -> Bool { await AVAudioApplication.requestRecordPermission() }
+    func microphoneGranted() async -> Bool {
+        if #available(iOS 17, *) { return await AVAudioApplication.requestRecordPermission() }
+        return await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+        }
+    }
 
     func configureAudio() throws { try client.audioDevice.configure() }
 

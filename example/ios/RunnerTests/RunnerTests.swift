@@ -144,7 +144,7 @@ struct VoiceRuntimeTests {
         _ what: Comment,
         _ condition: () -> Bool
     ) async {
-        for _ in 0..<400 where !condition() { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<400 where !condition() { try? await Task.sleep(nanoseconds: 5_000_000) }
         #expect(condition(), what)
     }
 
@@ -240,7 +240,7 @@ struct VoiceRuntimeTests {
         #expect(runtime.call?.endReason == .cancelled)
         #expect(runtime.call?.error == nil)
         // The end came through CallKit's own end action: nothing more to report.
-        try? await Task.sleep(for: .milliseconds(50))
+        try? await Task.sleep(nanoseconds: 50_000_000)
         #expect(system.log == ["start +4915112345678"])
     }
 

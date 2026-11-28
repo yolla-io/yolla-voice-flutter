@@ -19,7 +19,7 @@ android {
         applicationId = "com.yollacalls.flutter.voice.example"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 26 // the Yolla Voice SDK needs Android 8
+        minSdk = 24 // the Yolla Voice SDK needs Android 7.0
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

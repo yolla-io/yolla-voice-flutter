@@ -369,11 +369,40 @@ internal fun destinationOf(callToken: String): String? {
     val segments = callToken.split('.')
     if (segments.size != 3) return null
     return try {
-        val payload = String(java.util.Base64.getUrlDecoder().decode(segments[1].trimEnd('=')), Charsets.UTF_8)
+        val payload = String(base64Url(segments[1]), Charsets.UTF_8)
         val to = (Json.parseToJsonElement(payload) as? JsonObject)?.get("to") as? JsonPrimitive
         to?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
     } catch (_: IllegalArgumentException) {
         // Not base64, or not JSON (SerializationException is an IllegalArgumentException).
         null
     }
+}
+
+/**
+ * Decodes base64url, padding optional; throws `IllegalArgumentException` for anything else. Written out because
+ * `java.util.Base64` needs API 26 and `android.util.Base64` is not there in the JVM tests.
+ */
+internal fun base64Url(text: String): ByteArray {
+    val data = text.trimEnd('=')
+    require(data.length % 4 != 1) { "not base64url" }
+    val out = java.io.ByteArrayOutputStream(data.length * 3 / 4)
+    var buffer = 0
+    var bits = 0
+    for (c in data) {
+        val value = when (c) {
+            in 'A'..'Z' -> c - 'A'
+            in 'a'..'z' -> c - 'a' + 26
+            in '0'..'9' -> c - '0' + 52
+            '-' -> 62
+            '_' -> 63
+            else -> throw IllegalArgumentException("not base64url")
+        }
+        buffer = ((buffer shl 6) or value) and 0xFFFFFF
+        bits += 6
+        if (bits >= 8) {
+            bits -= 8
+            out.write((buffer shr bits) and 0xFF)
+        }
+    }
+    return out.toByteArray()
 }

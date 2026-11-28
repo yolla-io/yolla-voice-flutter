@@ -12,12 +12,12 @@ import PackageDescription
 // (`flutter build ios`, `flutter run`) takes the SDK from that checkout instead.
 let localSDK = Context.environment["YOLLA_VOICE_IOS_SDK_PATH"].flatMap { $0.isEmpty ? nil : $0 }
 let sdk: Package.Dependency = localSDK.map { .package(name: "yolla-voice-ios", path: $0) }
-    ?? .package(url: "https://github.com/yolla-io/yolla-voice-ios", from: "0.1.1")
+    ?? .package(url: "https://github.com/yolla-io/yolla-voice-ios", from: "0.2.0")
 
 let package = Package(
     name: "yolla_voice",
     platforms: [
-        .iOS("17.0")
+        .iOS("15.0")
     ],
     products: [
         .library(name: "yolla-voice", targets: ["yolla_voice"])

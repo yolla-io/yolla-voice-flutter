@@ -1,5 +1,5 @@
 group = "com.yollacalls.flutter.voice"
-version = "0.1.0"
+version = "0.2.0"
 
 buildscript {
     val kotlinVersion = "2.4.20"
@@ -18,7 +18,7 @@ buildscript {
 // SDK's GitHub repository. A Maven folder `.local-maven/` at the root of the plugin, when there is one, is looked in
 // first: an in-house build of the SDK from its sources (tool/build-android-sdk.sh). The app's own modules resolve the
 // SDK too (it is on their runtime classpath), hence `rootProject.allprojects`.
-val yollaVoiceSdk = "io.yolla:yolla-voice-android:0.1.0"
+val yollaVoiceSdk = "io.yolla:yolla-voice-android:0.2.0"
 val yollaVoiceMaven = "https://raw.githubusercontent.com/yolla-io/yolla-voice-android/main/maven"
 val localMaven = file("../.local-maven")
 rootProject.allprojects {
@@ -61,8 +61,8 @@ android {
     }
 
     defaultConfig {
-        // The SDK's floor.
-        minSdk = 26
+        // The SDK's floor: Android 7.0. Telecom is used from Android 8 on (TelecomCallManager).
+        minSdk = 24
     }
 
     testOptions {
@@ -86,7 +86,7 @@ kotlin {
 
 dependencies {
     implementation(yollaVoiceSdk)
-    // Telecom's self-managed calls on every API level the SDK supports.
+    // Telecom's self-managed calls, from API 26 on; below it the plugin does without Telecom.
     implementation("androidx.core:core-telecom:1.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // Only to read the destination out of the call token; the SDK brings the same library.

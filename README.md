@@ -16,8 +16,8 @@ the Yolla Voice SDK for Android.
 ## Requirements
 
 - Flutter 3.50 or later
-- iOS 17 or later, with Swift Package Manager (Flutter's default); CocoaPods is not supported
-- Android 8.0 (API 26) or later
+- iOS 15 or later, with Swift Package Manager (Flutter's default) or CocoaPods
+- Android 7.0 (API 24) or later
 - A Yolla account, and a backend of yours that asks the Yolla platform for call tokens
 
 ## Installation
@@ -29,16 +29,42 @@ dependencies:
   yolla_voice:
     git:
       url: https://github.com/yolla-io/yolla-voice-flutter.git
-      ref: 0.1.0
+      ref: 0.2.0
 ```
 
-**iOS.** Set the deployment target of the app to iOS 17, and in `ios/Runner/Info.plist` add:
+**iOS.** Set the deployment target of the app to iOS 15 or later, and in `ios/Runner/Info.plist` add:
 
 - `NSMicrophoneUsageDescription`: the text iOS shows when it asks for the microphone;
 - the background modes `audio` and `voip` (`UIBackgroundModes`).
 
-**Android.** Set `minSdk = 26` in `android/app/build.gradle.kts`. The plugin's manifest brings the permissions and the
-call service; there is nothing to add to yours.
+With Swift Package Manager there is nothing else to do. With CocoaPods, see the next section.
+
+**Android.** Set `minSdk = 24` or higher in `android/app/build.gradle.kts`. The plugin's manifest brings the
+permissions and the call service; there is nothing to add to yours. Core library desugaring is not needed, and the
+Java level of your app does not matter (the plugin is compiled on its own).
+
+### CocoaPods
+
+An app that takes its plugins through CocoaPods (Swift Package Manager is off in Flutter, or the app has a
+`Podfile` it keeps) needs one more line. The plugin depends on the pod `YollaVoiceSDK`, the native iOS SDK, which
+is not in the CocoaPods trunk: name its podspec by address in `ios/Podfile`, inside the `Runner` target.
+
+```ruby
+platform :ios, '15.0'
+
+target 'Runner' do
+  use_frameworks! :linkage => :static   # or plain use_frameworks!; both work
+  use_modular_headers!
+
+  pod 'YollaVoiceSDK', :podspec => 'https://raw.githubusercontent.com/yolla-io/yolla-voice-ios/0.2.0/YollaVoiceSDK.podspec'
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+end
+```
+
+Then `pod install` in `ios/` (or just `flutter build ios`). The SDK is a binary framework that CocoaPods downloads
+from the SDK's GitHub release; WebRTC comes with it as the `WebRTC-lib` pod. When a new version of the plugin asks
+for a newer SDK, `pod install` says so: change the version in the address to the one it names.
 
 ## How a call works
 
@@ -140,7 +166,9 @@ await client.hangup();
   audio session. When CallKit refuses a call (it is not available to apps in mainland China) the call goes on without
   it and the plugin manages the audio session itself. Calls are not listed in the Phone app's recents.
 - **Android.** Calls are self-managed Telecom calls (`androidx.core:core-telecom`), with a foreground service and an
-  ongoing call notification with a "Hang up" action. On a device without Telecom the call goes on without it. To
+  ongoing call notification with a "Hang up" action. On a device without Telecom, and on Android 7 (self-managed
+  calls came with Android 8), the call goes on without it: the same call, the notification and the service, but the
+  system does not know about it, so another call does not put it on hold. To
   change the notification's small icon or the name of its channel, add a drawable `yolla_voice_ic_call` or a string
   `yolla_voice_notification_channel` to your app's resources.
 - **The call outlives the screen.** The call belongs to the process, not to the Flutter engine: when the app's

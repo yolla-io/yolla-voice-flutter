@@ -17,11 +17,21 @@ final class VoiceRuntime: SystemCallHandler {
     /// audio session wait for them: either one sooner cuts the tone.
     struct EndTones: Equatable {
         /// After a connected call.
-        var ended: Duration = .milliseconds(500)
-        var busy: Duration = .seconds(3)
-        var noAnswer: Duration = .milliseconds(800)
+        var ended: Milliseconds = .milliseconds(500)
+        var busy: Milliseconds = .seconds(3)
+        var noAnswer: Milliseconds = .milliseconds(800)
         /// The call failed or was rejected before the answer.
-        var failed: Duration = .seconds(2)
+        var failed: Milliseconds = .seconds(2)
+    }
+
+    /// A length of time in whole milliseconds, spelled as `Duration` is; `Duration` itself needs iOS 16.
+    struct Milliseconds: Equatable, Sendable {
+        var count: Int
+
+        static let zero = Milliseconds(count: 0)
+        static func milliseconds(_ count: Int) -> Milliseconds { Milliseconds(count: count) }
+        static func seconds(_ seconds: Int) -> Milliseconds { Milliseconds(count: seconds * 1000) }
+        static func + (l: Milliseconds, r: Milliseconds) -> Milliseconds { Milliseconds(count: l.count + r.count) }
     }
 
     private let voice: any VoiceConnecting
@@ -415,7 +425,7 @@ final class VoiceRuntime: SystemCallHandler {
             )
             let report = VoiceRuntime.systemEndReason(reason, endedViaSystem: endedViaSystem)
             released = Task {
-                try? await Task.sleep(for: tone)
+                try? await Task.sleep(nanoseconds: UInt64(max(0, tone.count)) * 1_000_000)
                 self.release(reporting: report)
             }
         }
@@ -446,8 +456,8 @@ final class VoiceRuntime: SystemCallHandler {
         reason: Call.EndReason,
         wasConnected: Bool,
         tones: EndTones
-    ) -> Duration {
-        let tone: Duration
+    ) -> Milliseconds {
+        let tone: Milliseconds
         if wasConnected {
             tone = tones.ended
         } else {
