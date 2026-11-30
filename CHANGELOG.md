@@ -1,3 +1,12 @@
+## 0.2.1
+
+- Built on the iOS SDK 0.2.1, which no longer ends the app when the server sends a time too long to hold; the
+  Android SDK is 0.2.0, as before.
+- The Swift package takes patch releases of the iOS SDK only, as the podspec does: a new minor version of the SDK
+  comes with a new version of the plugin.
+- README: how to add the SDK's Maven repository when the app's `settings.gradle` declares the repositories itself,
+  and which audio routes there are on Android 7 (the earpiece and the speaker; a Bluetooth headset is not used).
+
 ## 0.2.0
 
 - iOS 15 and Android 7.0 (API 24) are the minimum now, instead of iOS 17 and Android 8.0. On Android 7 calls do not

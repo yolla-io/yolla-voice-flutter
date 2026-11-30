@@ -6,7 +6,8 @@ signalling and audio and does the system's part of a call itself; your app owns 
 - Outgoing calls to phone numbers, with mute, hold, DTMF and automatic reconnection when the network changes
 - CallKit on iOS; Telecom, the call notification and the foreground service on Android: calls show on the lock
   screen, go on in the background and give way to other calls, with no native code in your app
-- Audio routes (earpiece, speaker, Bluetooth, wired) and the proximity sensor
+- Audio routes (earpiece, speaker, Bluetooth, wired; on Android 7 the earpiece and the speaker only, see
+  [below](#what-the-plugin-does-for-you)) and the proximity sensor
 - Call quality statistics and warnings
 - Ringback, busy and end tones, with no audio files to ship
 
@@ -29,7 +30,7 @@ dependencies:
   yolla_voice:
     git:
       url: https://github.com/yolla-io/yolla-voice-flutter.git
-      ref: 0.2.0
+      ref: 0.2.1
 ```
 
 **iOS.** Set the deployment target of the app to iOS 15 or later, and in `ios/Runner/Info.plist` add:
@@ -42,6 +43,21 @@ With Swift Package Manager there is nothing else to do. With CocoaPods, see the 
 **Android.** Set `minSdk = 24` or higher in `android/app/build.gradle.kts`. The plugin's manifest brings the
 permissions and the call service; there is nothing to add to yours. Core library desugaring is not needed, and the
 Java level of your app does not matter (the plugin is compiled on its own).
+
+The native Android SDK comes from a Maven folder in its GitHub repository, which the plugin's build script adds to
+the projects of your app. If your `android/settings.gradle(.kts)` declares the repositories itself
+(`dependencyResolutionManagement` with `repositoriesMode` set to `FAIL_ON_PROJECT_REPOS` or `PREFER_SETTINGS`),
+project repositories are refused or ignored there, and the SDK is not found: add the repository to that block.
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://raw.githubusercontent.com/yolla-io/yolla-voice-android/main/maven") }
+    }
+}
+```
 
 ### CocoaPods
 
@@ -56,7 +72,7 @@ target 'Runner' do
   use_frameworks! :linkage => :static   # or plain use_frameworks!; both work
   use_modular_headers!
 
-  pod 'YollaVoiceSDK', :podspec => 'https://raw.githubusercontent.com/yolla-io/yolla-voice-ios/0.2.0/YollaVoiceSDK.podspec'
+  pod 'YollaVoiceSDK', :podspec => 'https://raw.githubusercontent.com/yolla-io/yolla-voice-ios/0.2.1/YollaVoiceSDK.podspec'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
@@ -168,7 +184,9 @@ await client.hangup();
 - **Android.** Calls are self-managed Telecom calls (`androidx.core:core-telecom`), with a foreground service and an
   ongoing call notification with a "Hang up" action. On a device without Telecom, and on Android 7 (self-managed
   calls came with Android 8), the call goes on without it: the same call, the notification and the service, but the
-  system does not know about it, so another call does not put it on hold. To
+  system does not know about it, so another call does not put it on hold. Without Telecom and below Android 12
+  (so always on Android 7) the audio routes are the earpiece and the speaker: a wired headset plays the call when it
+  is plugged in, as the system routes it there, but is not listed as a route, and a Bluetooth headset is not used. To
   change the notification's small icon or the name of its channel, add a drawable `yolla_voice_ic_call` or a string
   `yolla_voice_notification_channel` to your app's resources.
 - **The call outlives the screen.** The call belongs to the process, not to the Flutter engine: when the app's
