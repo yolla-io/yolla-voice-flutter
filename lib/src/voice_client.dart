@@ -68,7 +68,7 @@ class VoiceClient {
   ///
   /// Returns as soon as the call has started; [call] then holds it in [CallState.connecting] and everything else
   /// (ringing, the answer, the end, a failure of the set-up) comes there. Throws [VoiceError] only when no call can
-  /// start, and then [call] does not change: `invalid_token` (the token cannot be read), `microphone_denied`,
+  /// start, and then [call] does not change: `invalid_token` (the token cannot be read, or names no caller number), `microphone_denied`,
   /// `call_in_progress` (the client's call has not ended).
   Future<void> connect(String callToken) => _guard(() => _api.connect(callToken));
 

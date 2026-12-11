@@ -87,7 +87,7 @@ sealed class CallerId {
   const CallerId();
 }
 
-/// The call is placed without a caller ID.
+/// The call token names no caller number. Such a token cannot place a call: `connect` throws `invalid_token`.
 final class AnonymousCallerId extends CallerId {
   const AnonymousCallerId();
 

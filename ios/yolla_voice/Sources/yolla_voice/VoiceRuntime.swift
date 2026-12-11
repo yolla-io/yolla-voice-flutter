@@ -97,6 +97,10 @@ final class VoiceRuntime: SystemCallHandler {
         guard let claims = TokenClaims(callToken: callToken) else {
             throw VoiceError(code: "invalid_token", message: "The call token cannot be read")
         }
+        // The SDK refuses such a token too, but only once it is asked for the call: by then CallKit would have it.
+        guard claims.from != nil else {
+            throw VoiceError(code: "invalid_token", message: "The call token names no caller number")
+        }
         let session = Session(runtime: self, uuid: uuid, claims: claims)
         attempt = session
         guard await voice.microphoneGranted() else { throw VoiceError.microphoneDenied }

@@ -7,7 +7,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'yolla_voice'
-  s.version          = '0.2.1'
+  s.version          = '0.3.0'
   s.summary          = 'Phone calls from a Flutter app through the Yolla voice platform.'
   s.homepage         = 'https://github.com/yolla-io/yolla-voice-flutter'
   s.license          = { :type => 'Commercial', :file => '../LICENSE' }
@@ -19,8 +19,8 @@ Pod::Spec.new do |s|
   s.platform         = :ios, '15.0'
   s.swift_version    = '5.9'
   s.dependency 'Flutter'
-  # The same range as the Swift package's (yolla_voice/Package.swift, `.upToNextMinor`): 0.2.1 and the patch releases after it.
-  s.dependency 'YollaVoiceSDK', '~> 0.2.1'
+  # The same range as the Swift package's (yolla_voice/Package.swift, `.upToNextMinor`): 0.3.0 and the patch releases after it.
+  s.dependency 'YollaVoiceSDK', '~> 0.3.0'
 
   # Flutter.framework has no i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

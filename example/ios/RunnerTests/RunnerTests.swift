@@ -214,10 +214,18 @@ struct VoiceRuntimeTests {
         #expect(await code { try await runtime.connect(callToken: token(id: "call_2")) } == "call_in_progress")
     }
 
+    /// The caller's number is the SIP user of the call: without one nothing starts, CallKit included.
+    @Test func aTokenWithoutACallerNumberIsRefusedBeforeAnythingStarts() async throws {
+        #expect(await code { try await runtime.connect(callToken: token(cli: "anonymous")) } == "invalid_token")
+        #expect(await code { try await runtime.connect(callToken: token(cli: nil)) } == "invalid_token")
+        #expect(runtime.call == nil)
+        #expect(system.log.isEmpty)
+    }
+
     @Test func aSetUpThatFailsEndsTheCallInTheSnapshots() async throws {
-        try await runtime.connect(callToken: token(cli: "anonymous"))
+        try await runtime.connect(callToken: token())
         #expect(runtime.call?.state == .connecting)
-        #expect(runtime.call?.from == nil)
+        #expect(runtime.call?.from == "+4930123456")
         await eventually("the SDK was asked for the call") { voice.events != nil }
         voice.finishConnect(.failure(VoiceError(code: "http_401", message: "Unauthorized")))
         await eventually("the call ended") { runtime.call?.state == .disconnected }

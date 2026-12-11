@@ -1,3 +1,11 @@
+## 0.3.0
+
+- Built on the native SDKs 0.3.0. The caller's number from the call token (`cli`) is now the SIP user of the call
+  (From, To and Contact of REGISTER, From and Contact of INVITE), exactly as the token has it; the call ID (`jti`) is
+  sent only inside the token.
+- A call token without a caller number (no `cli`, or `anonymous`) places no call: `connect` throws `invalid_token`
+  before the user is asked for permissions and before the system's call screen is involved.
+
 ## 0.2.1
 
 - Built on the iOS SDK 0.2.1, which no longer ends the app when the server sends a time too long to hold; the

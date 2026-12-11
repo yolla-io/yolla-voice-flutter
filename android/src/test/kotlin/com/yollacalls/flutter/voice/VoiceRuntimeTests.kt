@@ -26,8 +26,9 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
-private fun token(to: String? = "+4915112345678"): String {
-    val claims = if (to == null) """{"jti":"call_1"}""" else """{"jti":"call_1","to":"$to","cli":"anonymous"}"""
+private fun token(to: String? = "+4915112345678", cli: String? = "+4930123456"): String {
+    val claims = listOfNotNull(""""jti":"call_1"""", to?.let { """"to":"$it"""" }, cli?.let { """"cli":"$it"""" })
+        .joinToString(",", "{", "}")
     val payload = Base64.getUrlEncoder().withoutPadding().encodeToString(claims.toByteArray())
     return "e30.$payload.sig"
 }
@@ -171,6 +172,15 @@ class VoiceRuntimeTests {
         val runtime = runtime()
         assertEquals("invalid_token", refusal { runtime.connect(token(to = null)) })
         assertEquals("invalid_token", refusal { runtime.connect("not a token") })
+        assertTrue(service.log.isEmpty())
+        assertNull(runtime.call.value)
+    }
+
+    @Test
+    fun `a token without a caller number is refused before anything starts`() = runTest {
+        val runtime = runtime()
+        assertEquals("invalid_token", refusal { runtime.connect(token(cli = null)) })
+        assertEquals("invalid_token", refusal { runtime.connect(token(cli = "anonymous")) })
         assertTrue(service.log.isEmpty())
         assertNull(runtime.call.value)
     }
@@ -374,6 +384,10 @@ class VoiceRuntimeTests {
         assertNull(destinationOf("a.b"))
         assertNull(destinationOf("a.!!!.c"))
         assertNull(destinationOf("a.${Base64.getUrlEncoder().encodeToString("[1]".toByteArray())}.c"))
+        assertEquals("+4930123456", callerOf(token()))
+        assertNull(callerOf(token(cli = null)))
+        assertNull(callerOf(token(cli = "anonymous")))
+        assertNull(callerOf("a.b"))
     }
 
     @Test

@@ -12,7 +12,7 @@ import YollaVoiceSDK
 struct CallSnapshot: Equatable {
     var callID: String
     var to: String
-    /// The caller ID; `nil` when the call is anonymous.
+    /// The caller ID; `nil` when the token names no caller number (such a token places no call).
     var from: String?
     var state: Call.State = .connecting
     var endReason: Call.EndReason?

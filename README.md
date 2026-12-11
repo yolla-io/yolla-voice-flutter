@@ -30,7 +30,7 @@ dependencies:
   yolla_voice:
     git:
       url: https://github.com/yolla-io/yolla-voice-flutter.git
-      ref: 0.2.1
+      ref: 0.3.0
 ```
 
 **iOS.** Set the deployment target of the app to iOS 15 or later, and in `ios/Runner/Info.plist` add:
@@ -72,7 +72,7 @@ target 'Runner' do
   use_frameworks! :linkage => :static   # or plain use_frameworks!; both work
   use_modular_headers!
 
-  pod 'YollaVoiceSDK', :podspec => 'https://raw.githubusercontent.com/yolla-io/yolla-voice-ios/0.2.1/YollaVoiceSDK.podspec'
+  pod 'YollaVoiceSDK', :podspec => 'https://raw.githubusercontent.com/yolla-io/yolla-voice-ios/0.3.0/YollaVoiceSDK.podspec'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
@@ -161,7 +161,7 @@ await client.hangup();
 
 | Code | When |
 |---|---|
-| `invalid_token` | The call token cannot be read, has expired or was already used |
+| `invalid_token` | The call token cannot be read, has expired, was already used, or names no caller number (a call needs one) |
 | `microphone_denied` | The user has not allowed the microphone; send them to the app's settings |
 | `call_in_progress` | The client's call has not ended yet |
 | `invalid_call_state` | There is no call, or it is not in a state that allows the command |

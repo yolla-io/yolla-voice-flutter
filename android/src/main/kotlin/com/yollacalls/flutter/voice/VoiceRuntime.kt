@@ -110,6 +110,9 @@ internal class VoiceRuntime(
 
     private suspend fun start(callToken: String) {
         val number = destination(callToken) ?: throw VoiceError("invalid_token", "The call token cannot be read")
+        // The SDK refuses such a token too, but only once it is asked for the call: by then the user would have been
+        // asked for permissions, and the service and Telecom started.
+        if (callerOf(callToken) == null) throw VoiceError("invalid_token", "The call token names no caller number")
         val session = Session(number)
         attempt = session
         val granted = permissions?.requestCallPermissions() ?: currentPermissions()
@@ -365,13 +368,22 @@ internal class VoiceRuntime(
  * The destination a call token was issued for (its `to` claim), which Telecom and the call notification show before
  * the call exists. The token is not checked here: the SDK does that. Null when the token cannot be read.
  */
-internal fun destinationOf(callToken: String): String? {
+internal fun destinationOf(callToken: String): String? = claimOf(callToken, "to")
+
+/**
+ * The caller's number a call token was issued with (its `cli` claim), which the SDK uses as the SIP user of the call.
+ * Null when the token names none (no `cli`, or `anonymous`) or cannot be read: such a token places no call.
+ */
+internal fun callerOf(callToken: String): String? = claimOf(callToken, "cli")?.takeIf { it != "anonymous" }
+
+/** A string claim of a call token's payload, read without verifying the token; null when it is not there or empty. */
+private fun claimOf(callToken: String, name: String): String? {
     val segments = callToken.split('.')
     if (segments.size != 3) return null
     return try {
         val payload = String(base64Url(segments[1]), Charsets.UTF_8)
-        val to = (Json.parseToJsonElement(payload) as? JsonObject)?.get("to") as? JsonPrimitive
-        to?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
+        val claim = (Json.parseToJsonElement(payload) as? JsonObject)?.get(name) as? JsonPrimitive
+        claim?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
     } catch (_: IllegalArgumentException) {
         // Not base64, or not JSON (SerializationException is an IllegalArgumentException).
         null

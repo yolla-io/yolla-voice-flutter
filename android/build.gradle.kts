@@ -1,5 +1,5 @@
 group = "com.yollacalls.flutter.voice"
-version = "0.2.1"
+version = "0.3.0"
 
 buildscript {
     val kotlinVersion = "2.4.20"
@@ -18,7 +18,7 @@ buildscript {
 // SDK's GitHub repository. A Maven folder `.local-maven/` at the root of the plugin, when there is one, is looked in
 // first: an in-house build of the SDK from its sources (tool/build-android-sdk.sh). The app's own modules resolve the
 // SDK too (it is on their runtime classpath), hence `rootProject.allprojects`.
-val yollaVoiceSdk = "io.yolla:yolla-voice-android:0.2.0"
+val yollaVoiceSdk = "io.yolla:yolla-voice-android:0.3.0"
 val yollaVoiceMaven = "https://raw.githubusercontent.com/yolla-io/yolla-voice-android/main/maven"
 val localMaven = file("../.local-maven")
 rootProject.allprojects {
